@@ -953,6 +953,24 @@ class MikrotikCoordinator(DataUpdateCoordinator[None]):
                         ],
                     )
 
+                if vals.get("poe-out") not in (None, "", "N/A"):
+                    self.ds["interface"] = parse_api(
+                        data=self.ds["interface"],
+                        source=self.api.query(
+                            "/interface/ethernet/poe",
+                            command="monitor",
+                            args={"numbers": vals["name"], "once": True},
+                        ),
+                        key_search="name",
+                        vals=[
+                            {"name": "poe-out-status", "default": "unknown"},
+                            {"name": "poe-out-voltage", "default": 0},
+                            {"name": "poe-out-current", "default": 0},
+                            {"name": "poe-out-power", "default": 0},
+                            {"name": "poe-out-power-pair", "default": "unknown"},
+                        ],
+                    )
+
         if bonding:
             self.ds["bonding"] = parse_api(
                 data={},
