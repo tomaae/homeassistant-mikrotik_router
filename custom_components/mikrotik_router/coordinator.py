@@ -1489,18 +1489,33 @@ class MikrotikCoordinator(DataUpdateCoordinator[None]):
     #   get_system_health
     # ---------------------------
     def get_system_health(self) -> None:
-        """Get routerboard data from Mikrotik"""
-        if (
-            "write" not in self.ds["access"]
-            or "policy" not in self.ds["access"]
-            or "reboot" not in self.ds["access"]
-        ):
+        """Get system health data from Mikrotik."""
+        if "read" not in self.ds["access"]:
+            self.ds["health"] = {}
+            self.ds["health7"] = {}
             return
 
-        if 0 < self.major_fw_version < 7:
+        health = self.api.query("/system/health")
+        if not health:
+            return
+
+        first = health[0] if isinstance(health, list) else health
+        if isinstance(first, dict) and "name" in first and "value" in first:
+            self.ds["health7"] = parse_api(
+                data=self.ds["health7"],
+                source=health,
+                key="name",
+                vals=[
+                    {"name": "value", "default": "unknown"},
+                ],
+            )
+            if self.ds["health7"]:
+                for uid, vals in self.ds["health7"].items():
+                    self.ds["health"][uid] = vals["value"]
+        else:
             self.ds["health"] = parse_api(
                 data=self.ds["health"],
-                source=self.api.query("/system/health"),
+                source=health,
                 vals=[
                     {"name": "temperature", "default": 0},
                     {"name": "voltage", "default": 0},
@@ -1512,18 +1527,6 @@ class MikrotikCoordinator(DataUpdateCoordinator[None]):
                     {"name": "fan2-speed", "default": 0},
                 ],
             )
-        elif 0 < self.major_fw_version >= 7:
-            self.ds["health7"] = parse_api(
-                data=self.ds["health7"],
-                source=self.api.query("/system/health"),
-                key="name",
-                vals=[
-                    {"name": "value", "default": "unknown"},
-                ],
-            )
-            if self.ds["health7"]:
-                for uid, vals in self.ds["health7"].items():
-                    self.ds["health"][uid] = vals["value"]
 
     # ---------------------------
     #   get_system_resource
