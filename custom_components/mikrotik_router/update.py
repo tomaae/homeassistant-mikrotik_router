@@ -167,25 +167,28 @@ class MikrotikRouterBoardFWUpdate(MikrotikEntity, UpdateEntity):
     @property
     def is_on(self) -> bool:
         """Return true if device is on."""
-        return (
-            self.data["routerboard"]["current-firmware"]
-            != self.data["routerboard"]["upgrade-firmware"]
-        )
+        installed = self.installed_version
+        latest = self.latest_version
+        return bool(installed and latest and installed != latest)
 
     @property
-    def installed_version(self) -> str:
+    def installed_version(self) -> str | None:
         """Version installed and in use."""
-        return self._data["current-firmware"]
+        version = self._data.get("current-firmware")
+        return version if version and version != "unknown" else None
 
     @property
-    def latest_version(self) -> str:
+    def latest_version(self) -> str | None:
         """Latest version available for install."""
-        return self._data["upgrade-firmware"]
+        version = self._data.get("upgrade-firmware")
+        return version if version and version != "unknown" else None
 
     async def options_updated(self) -> None:
         """No action needed."""
 
-    async def async_install(self, version: str, backup: bool, **kwargs: Any) -> None:
+    async def async_install(
+        self, version: str | None, backup: bool, **kwargs: Any
+    ) -> None:
         """Install an update."""
         self.require_access("write", "policy", "reboot")
         await self.async_run_routeros(
