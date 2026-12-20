@@ -2138,10 +2138,11 @@ class MikrotikCoordinator(DataUpdateCoordinator[None]):
     # ---------------------------
     def get_wireless_hosts(self) -> None:
         """Get wireless hosts data from Mikrotik"""
-        self.ds["wireless_hosts"] = {}
+        # Keep the previous snapshot visible to the tracker during API calls.
+        wireless_hosts = {}
         for wifimodule in self._wifimodules:
-            self.ds["wireless_hosts"] = parse_api(
-                data=self.ds["wireless_hosts"],
+            wireless_hosts = parse_api(
+                data=wireless_hosts,
                 source=self.api.query(
                     f"/interface/{wifimodule}/registration-table",
                     ignore_trap=True,
@@ -2158,6 +2159,7 @@ class MikrotikCoordinator(DataUpdateCoordinator[None]):
                     {"name": "rx-rate"},
                 ],
             )
+        self.ds["wireless_hosts"] = wireless_hosts
 
     # ---------------------------
     #   async_process_host
