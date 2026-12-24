@@ -1504,6 +1504,9 @@ class MikrotikCoordinator(DataUpdateCoordinator[None]):
                 vals=[
                     {"name": "temperature", "default": 0},
                     {"name": "voltage", "default": 0},
+                    {"name": "jack-voltage", "default": None},
+                    {"name": "2pin-voltage", "default": None},
+                    {"name": "poe-in-voltage", "default": None},
                     {"name": "cpu-temperature", "default": 0},
                     {"name": "power-consumption", "default": 0},
                     {"name": "board-temperature1", "default": 0},
