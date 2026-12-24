@@ -40,6 +40,12 @@ DEVICE_ATTRIBUTES_IFACE = [
     "name",
 ]
 
+DEVICE_ATTRIBUTES_IFACE_POE = [
+    *DEVICE_ATTRIBUTES_IFACE,
+    "poe-out",
+    "poe-out-power-pair",
+]
+
 DEVICE_ATTRIBUTES_IFACE_ETHER = [
     "status",
     "auto-negotiation",
@@ -47,6 +53,11 @@ DEVICE_ATTRIBUTES_IFACE_ETHER = [
     "full-duplex",
     "default-name",
     "poe-out",
+    "poe-out-status",
+    "poe-out-voltage",
+    "poe-out-current",
+    "poe-out-power",
+    "poe-out-power-pair",
 ]
 
 DEVICE_ATTRIBUTES_IFACE_SFP = [
@@ -631,7 +642,7 @@ SENSOR_TYPES: tuple[MikrotikSensorEntityDescription, ...] = (
         data_name="default-name",
         data_uid="",
         data_reference="default-name",
-        data_attributes_list=DEVICE_ATTRIBUTES_IFACE,
+        data_attributes_list=DEVICE_ATTRIBUTES_IFACE_POE,
     ),
     MikrotikSensorEntityDescription(
         key="poe_out_voltage",
@@ -651,7 +662,7 @@ SENSOR_TYPES: tuple[MikrotikSensorEntityDescription, ...] = (
         data_name="default-name",
         data_uid="",
         data_reference="default-name",
-        data_attributes_list=DEVICE_ATTRIBUTES_IFACE,
+        data_attributes_list=DEVICE_ATTRIBUTES_IFACE_POE,
     ),
     MikrotikSensorEntityDescription(
         key="poe_out_current",
@@ -671,7 +682,7 @@ SENSOR_TYPES: tuple[MikrotikSensorEntityDescription, ...] = (
         data_name="default-name",
         data_uid="",
         data_reference="default-name",
-        data_attributes_list=DEVICE_ATTRIBUTES_IFACE,
+        data_attributes_list=DEVICE_ATTRIBUTES_IFACE_POE,
     ),
     MikrotikSensorEntityDescription(
         key="poe_out_power",
@@ -691,7 +702,7 @@ SENSOR_TYPES: tuple[MikrotikSensorEntityDescription, ...] = (
         data_name="default-name",
         data_uid="",
         data_reference="default-name",
-        data_attributes_list=DEVICE_ATTRIBUTES_IFACE,
+        data_attributes_list=DEVICE_ATTRIBUTES_IFACE_POE,
     ),
     MikrotikSensorEntityDescription(
         key="client_traffic_lan_tx",

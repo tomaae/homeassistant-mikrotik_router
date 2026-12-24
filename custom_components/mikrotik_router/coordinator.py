@@ -953,23 +953,7 @@ class MikrotikCoordinator(DataUpdateCoordinator[None]):
                         ],
                     )
 
-                if vals.get("poe-out") not in (None, "", "N/A"):
-                    self.ds["interface"] = parse_api(
-                        data=self.ds["interface"],
-                        source=self.api.query(
-                            "/interface/ethernet/poe",
-                            command="monitor",
-                            args={"numbers": vals["name"], "once": True},
-                        ),
-                        key_search="name",
-                        vals=[
-                            {"name": "poe-out-status", "default": "unknown"},
-                            {"name": "poe-out-voltage", "default": 0},
-                            {"name": "poe-out-current", "default": 0},
-                            {"name": "poe-out-power", "default": 0},
-                            {"name": "poe-out-power-pair", "default": "unknown"},
-                        ],
-                    )
+                self._update_interface_poe(uid, vals)
 
         if bonding:
             self.ds["bonding"] = parse_api(
@@ -989,6 +973,45 @@ class MikrotikCoordinator(DataUpdateCoordinator[None]):
                 for tmp in vals["slaves"].split(","):
                     self.ds["bonding_slaves"][tmp] = vals
                     self.ds["bonding_slaves"][tmp]["master"] = uid
+
+    # ---------------------------
+    #   _update_interface_poe
+    # ---------------------------
+    def _update_interface_poe(self, uid: str, vals: dict) -> None:
+        """Refresh optional PoE-out monitor fields for an ethernet interface."""
+        for key in (
+            "poe-out-status",
+            "poe-out-voltage",
+            "poe-out-current",
+            "poe-out-power",
+            "poe-out-power-pair",
+        ):
+            self.ds["interface"][uid].pop(key, None)
+
+        if not self.api.connected() or vals.get("poe-out") in (None, "", "N/A"):
+            return
+
+        poe_data = self.api.query(
+            "/interface/ethernet/poe",
+            command="monitor",
+            args={"numbers": vals["name"], "once": True},
+            ignore_trap=True,
+        )
+        if not poe_data:
+            return
+
+        self.ds["interface"] = parse_api(
+            data=self.ds["interface"],
+            source=poe_data,
+            key_search="name",
+            vals=[
+                {"name": "poe-out-status", "default": "unknown"},
+                {"name": "poe-out-voltage", "default": 0},
+                {"name": "poe-out-current", "default": 0},
+                {"name": "poe-out-power", "default": 0},
+                {"name": "poe-out-power-pair", "default": "unknown"},
+            ],
+        )
 
     # ---------------------------
     #   get_bridge

@@ -34,6 +34,11 @@ DEVICE_ATTRIBUTES_IFACE_ETHER = [
     "full-duplex",
     "default-name",
     "poe-out",
+    "poe-out-status",
+    "poe-out-voltage",
+    "poe-out-current",
+    "poe-out-power",
+    "poe-out-power-pair",
 ]
 
 DEVICE_ATTRIBUTES_IFACE_SFP = [

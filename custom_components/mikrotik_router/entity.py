@@ -252,7 +252,17 @@ class MikrotikEntity(CoordinatorEntity[_MikrotikCoordinatorT], Entity):
             return False
 
         if self._uid:
-            return self._uid in data
+            if self._uid not in data:
+                return False
+            if (
+                self.entity_description.data_path == "interface"
+                and self.entity_description.data_attribute
+            ):
+                return (
+                    data[self._uid].get(self.entity_description.data_attribute)
+                    is not None
+                )
+            return True
 
         return data.get(self.entity_description.data_attribute) is not None
 
@@ -368,7 +378,7 @@ class MikrotikEntity(CoordinatorEntity[_MikrotikCoordinatorT], Entity):
     @property
     def extra_state_attributes(self) -> Mapping[str, Any]:
         """Return the state attributes."""
-        attributes = super().extra_state_attributes
+        attributes = dict(super().extra_state_attributes or {})
         for variable in self.entity_description.data_attributes_list:
             if variable in self._data:
                 attributes[format_attribute(variable)] = self._data[variable]
