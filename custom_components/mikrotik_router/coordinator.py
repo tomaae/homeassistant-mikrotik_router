@@ -1491,13 +1491,18 @@ class MikrotikCoordinator(DataUpdateCoordinator[None]):
     def get_system_health(self) -> None:
         """Get system health data from Mikrotik."""
         if "read" not in self.ds["access"]:
-            self.ds["health"] = {}
-            self.ds["health7"] = {}
+            self.ds["health"].clear()
+            self.ds["health7"].clear()
             return
 
         health = self.api.query("/system/health")
         if not health:
+            self.ds["health"].clear()
+            self.ds["health7"].clear()
             return
+
+        self.ds["health"].clear()
+        self.ds["health7"].clear()
 
         first = health[0] if isinstance(health, list) else health
         if isinstance(first, dict) and "name" in first and "value" in first:
