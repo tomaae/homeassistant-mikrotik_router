@@ -55,6 +55,13 @@ def _skip_sensor(config_entry, entity_description, data, uid) -> bool:
         return True
 
     if (
+        entity_description.data_path == "interface"
+        and entity_description.data_attribute
+        and entity_description.data_attribute not in data[uid]
+    ):
+        return True
+
+    if (
         entity_description.data_path == "client_traffic"
         and entity_description.data_attribute not in data[uid].keys()
     ):
@@ -245,7 +252,17 @@ class MikrotikEntity(CoordinatorEntity[_MikrotikCoordinatorT], Entity):
             return False
 
         if self._uid:
-            return self._uid in data
+            if self._uid not in data:
+                return False
+            if (
+                self.entity_description.data_path == "interface"
+                and self.entity_description.data_attribute
+            ):
+                return (
+                    data[self._uid].get(self.entity_description.data_attribute)
+                    is not None
+                )
+            return True
 
         return data.get(self.entity_description.data_attribute) is not None
 
@@ -361,7 +378,7 @@ class MikrotikEntity(CoordinatorEntity[_MikrotikCoordinatorT], Entity):
     @property
     def extra_state_attributes(self) -> Mapping[str, Any]:
         """Return the state attributes."""
-        attributes = super().extra_state_attributes
+        attributes = dict(super().extra_state_attributes or {})
         for variable in self.entity_description.data_attributes_list:
             if variable in self._data:
                 attributes[format_attribute(variable)] = self._data[variable]
