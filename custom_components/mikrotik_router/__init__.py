@@ -6,6 +6,7 @@ import voluptuous as vol
 import logging
 
 from homeassistant.components import zone
+from homeassistant.components.binary_sensor import DOMAIN as BINARY_SENSOR_DOMAIN
 from homeassistant.components.device_tracker import DOMAIN as DEVICE_TRACKER_DOMAIN
 from homeassistant.components.device_tracker.const import CONF_ASSOCIATED_ZONE
 from homeassistant.components.sensor import (
@@ -94,6 +95,7 @@ async def async_setup_entry(
     coordinator = MikrotikCoordinator(hass, config_entry)
     await coordinator.async_config_entry_first_refresh()
     _async_update_router_unique_id(hass, config_entry, coordinator)
+    _async_update_netwatch_unique_ids(hass, config_entry, coordinator)
     _async_setup_router_device(hass, config_entry, coordinator)
     coordinatorTracker = MikrotikTrackerCoordinator(hass, config_entry, coordinator)
     await coordinatorTracker.async_config_entry_first_refresh()
@@ -165,6 +167,37 @@ def _async_update_router_unique_id(
         return
 
     hass.config_entries.async_update_entry(config_entry, unique_id=unique_id)
+
+
+# ---------------------------
+#   _async_update_netwatch_unique_ids
+# ---------------------------
+def _async_update_netwatch_unique_ids(
+    hass: HomeAssistant,
+    config_entry: MikrotikConfigEntry,
+    coordinator: MikrotikCoordinator,
+) -> None:
+    """Move host-based Netwatch unique IDs to RouterOS entry IDs."""
+    registry = entity_registry.async_get(hass)
+    prefix = f"{config_entry.data[CONF_NAME].lower()}-netwatch-"
+
+    # Entries sharing a host used to overwrite each other, so the last one owns
+    # the existing entity.
+    entry_ids = {
+        slugify(str(entry["host"]).lower()): slugify(str(uid).lower())
+        for uid, entry in coordinator.data["netwatch"].items()
+    }
+    for host, entry_id in entry_ids.items():
+        entity_id = registry.async_get_entity_id(
+            BINARY_SENSOR_DOMAIN, DOMAIN, f"{prefix}{host}"
+        )
+        new_unique_id = f"{prefix}{entry_id}"
+        if entity_id is None or registry.async_get_entity_id(
+            BINARY_SENSOR_DOMAIN, DOMAIN, new_unique_id
+        ):
+            continue
+
+        registry.async_update_entity(entity_id, new_unique_id=new_unique_id)
 
 
 # ---------------------------
