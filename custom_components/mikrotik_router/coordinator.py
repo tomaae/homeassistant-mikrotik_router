@@ -1433,7 +1433,7 @@ class MikrotikCoordinator(DataUpdateCoordinator[None]):
     def get_netwatch(self) -> None:
         """Get netwatch data from Mikrotik"""
         self.ds["netwatch"] = parse_api(
-            data=self.ds["netwatch"],
+            data={},
             source=self.api.query("/tool/netwatch"),
             key=".id",
             vals=[
