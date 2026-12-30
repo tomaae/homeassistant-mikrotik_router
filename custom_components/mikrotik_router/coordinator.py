@@ -1435,8 +1435,9 @@ class MikrotikCoordinator(DataUpdateCoordinator[None]):
         self.ds["netwatch"] = parse_api(
             data=self.ds["netwatch"],
             source=self.api.query("/tool/netwatch"),
-            key="host",
+            key=".id",
             vals=[
+                {"name": ".id"},
                 {"name": "host"},
                 {"name": "type"},
                 {"name": "interval"},
